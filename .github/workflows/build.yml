@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - master
+      - tmp-ci-run
 
 permissions:
   contents: read
@@ -161,5 +162,24 @@ jobs:
         with:
           file: release-files/*
           tag: ${{ inputs.release_tag }}
+          file_glob: true
+          prerelease: true
+
+  probe-release-actions:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Probe only, job setup resolves the two actions under the lockfile
+        run: echo probe
+      - name: Download APK artifacts
+        if: false
+        uses: actions/download-artifact@v8.0.2
+        with:
+          path: release
+      - name: Upload APKs, signatures and public key to release
+        if: false
+        uses: svenstaro/upload-release-action@2.11.5
+        with:
+          file: release-files/*
+          tag: never
           file_glob: true
           prerelease: true
